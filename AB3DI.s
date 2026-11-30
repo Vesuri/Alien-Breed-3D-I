@@ -4781,6 +4781,9 @@ CleanupForMainMenu:
 
                           move.l             #NullCop,d0                                 ; Dummy placeholder copper
                           move.l             d0,cop1lch(a6)                                                           
+; Jump to it now, not at the next field: the panel's planes and the copper screens are
+; freed below, and the menu loads into them while the beam could still show them.
+                          move.w             d0,copjmp1(a6)
                           move.w             d0,ocl
                           swap               d0
                           move.w             d0,och
