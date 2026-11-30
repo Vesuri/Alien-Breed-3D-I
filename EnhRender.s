@@ -115,6 +115,7 @@ EnhWallPal:
                           adda.l     d0,a0
                           move.l     a0,PaletteAddr
                           movem.l    (a7)+,d0/a0
+                          bra.w      EnhUwSet                            ; its unpacked planes (EnhSpeed.s)
                           rts
 
 ; The pen tables, in the chunky buffer (unused with pens: the c2p reads the lists).

@@ -116,4 +116,5 @@ _gwall:                   dc.w       8                                   ; wallc
                           include    "EnhDisplay.s"
                           include    "EnhRender.s"
                           include    "EnhWriters.s"
+                          include    "EnhSpeed.s"
                           opt        o+

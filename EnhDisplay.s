@@ -89,6 +89,7 @@ EnhAllocLists
 _ds_stride
 	IFND	ENHWORDS
 	bsr.w	_ds_tables
+	bsr.w	EnhUnwalls		;(EnhSpeed.s)
 	ENDC
 	rts
 
@@ -148,6 +149,7 @@ _ds_black
 ; Each swap, in place of COP2LC = the list: d0 = the finished list (the game's new
 ; oldDrawPt). Shown on the back screen from the next field on.
 EnhShow
+	addq.l	#1,EnhFrames
 	movem.l	d0-d7/a0-a6,-(sp)
 	movea.l	d0,a6
 	lea	BigFieldCop,a3
@@ -494,6 +496,7 @@ _ds_full
 
 _ds_back	dc.w	0		;the screen and head to convert into next
 _ds_hview	dc.b	-1,-1		;the view each head was built for
+EnhFrames	dc.l	0		;frames shown (for measuring)
 EnhScale	dc.w	2		;S: 2 in the small view, 3 in full screen
 _ds_gview	dc.b	0		;the view the game's geometry is set for
 	EVEN

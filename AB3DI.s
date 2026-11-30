@@ -6889,11 +6889,7 @@ brightspd:                dc.l               0
 *********************************************************************************************
 
 gouraudfloor:
-
-                          move.l             leftbright,d0
-                          move.l             brightspd,d1
-                          dbra               d7,acrossscrngour
-                          rts
+                          jmp                EnhGour                  ; Enhanced: our span loop (EnhSpeed.s)
 
 *********************************************************************************************
                           

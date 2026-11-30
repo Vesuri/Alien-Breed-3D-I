@@ -77,6 +77,8 @@ donetopbot:
                           move.l        #ObjRotated,a2
                           move.l        #depthtable,a3
                           move.l        a3,a4
+                          jmp           EnhObjSort                        ; Enhanced: from zone lists (EnhSpeed.s)
+EnhObjGame:
                           move.w        #79,d7
 
 emptytab:
@@ -790,66 +792,19 @@ drawrightside:
                           cmp.b         #1,d1
                           bgt.s         ThirdThird
                           beq.s         SecThird
-                          move.l        d5,d6
-                          move.l        d5,d1
-                          move.w        d4,-(a7)
-
-.drawavertstrip
-                          move.b        1(a0,d1.w*2),d0
-                          and.b         #%00011111,d0
-                          beq.s         .dontplotthisoneitsblack
-                          move.b             (a4,d0.w),(a6)           ; Enhanced: a pen
-
-.dontplotthisoneitsblack:
-                          adda.w        #widthOffset,a6
-                          add.l         d2,d6
-                          addx.w        d2,d1
-                          dbra          d4,.drawavertstrip
-                          move.w        (a7)+,d4
+                          bsr           EnhBm0                        ; Enhanced: the column eight rows a pass (EnhSpeed.s)
 
 blankstrip:
                           dbra          d3,drawrightside
                           bra.s         objbehind
 
 SecThird:
-                          move.l        d5,d1
-                          move.l        d5,d6
-                          move.w        d4,-(a7)
-
-.drawavertstrip
-                          move.w        (a0,d1.w*2),d0
-                          lsr.w         #5,d0
-                          and.w         #%11111,d0
-                          beq.s         .dontplotthisoneitsblack
-                          move.b             (a4,d0.w),(a6)           ; Enhanced: a pen
-
-.dontplotthisoneitsblack:
-                          adda.w        #widthOffset,a6
-                          add.l         d2,d6
-                          addx.w        d2,d1
-                          dbra          d4,.drawavertstrip
-                          move.w        (a7)+,d4
+                          bsr           EnhBm1                        ; Enhanced: the column eight rows a pass (EnhSpeed.s)
                           dbra          d3,drawrightside
                           bra.s         objbehind
 
 ThirdThird:
-                          move.l        d5,d1
-                          move.l        d5,d6
-                          move.w        d4,-(a7)
-
-.drawavertstrip
-                          move.b        (a0,d1.w*2),d0
-                          lsr.b         #2,d0
-                          and.b         #%11111,d0
-                          beq.s         .dontplotthisoneitsblack
-                          move.b             (a4,d0.w),(a6)           ; Enhanced: a pen
-                      
-.dontplotthisoneitsblack:
-                          adda.w        #widthOffset,a6
-                          add.l         d2,d6
-                          addx.w        d2,d1
-                          dbra          d4,.drawavertstrip
-                          move.w        (a7)+,d4
+                          bsr           EnhBm2                        ; Enhanced: the column eight rows a pass (EnhSpeed.s)
                           dbra          d3,drawrightside
  
 objbehind:

@@ -1218,10 +1218,7 @@ cliptopusesimple
                           move.l                 d2,d5
                           clr.w                  d5
                           cmp.b                  #1,StripData+1
-                          dbge                   d6,simplewalliPACK0
-                          dbne                   d6,simplewalliPACK1
-                          dble                   d6,simplewalliPACK2
-                          rts
+                          bra                    EnhWSimple                         ; Enhanced: our loops (EnhSpeed.s)
 
 *********************************************************************************************
 
@@ -1357,10 +1354,7 @@ cliptop:
                           clr.w                  d3
 
                           cmp.b                  #1,StripData+1
-                          dbge                   d6,drawwallPACK0
-                          dbne                   d6,drawwallPACK1
-                          dble                   d6,drawwallPACK2
-                          rts
+                          bra                    EnhWDraw                           ; Enhanced: our loops (EnhSpeed.s)
 
 timeslarge:
 
