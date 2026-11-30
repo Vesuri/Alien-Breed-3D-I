@@ -153,7 +153,13 @@ scrwidth                 EQU 104
 scrheight                EQU 80 
 
 fromPtOffset             EQU 10
+                         IFD ENHWORDS
+WALLROW                  EQU 64                          ; a wall's brightness row: 32 colour words
 widthOffset              EQU 104*4                                                                                          
+                         ELSE
+WALLROW                  EQU 32                          ; 32 pens (Enhanced.s)
+widthOffset              EQU 288                         ; Enhanced resolution: a line of 288 pens
+                         ENDC
 midOffset                EQU 104*4*40 
 
 copperNOP                EQU $01fe0000

@@ -153,7 +153,7 @@ screendividethru:
 .scrdrawlop:
                           move.w                 (a0)+,d0
                           move.l                 fromPt,a3                          ; Copper chunky
-                          adda.w                 .scrintocop(pc,d0.w*2),a3
+                          adda.w                 d0,a3                              ; Enhanced: pens, x bytes in
                           move.l                 (a0)+,d1
  
                           bra                    .pastscrinto                       ; skip forward
@@ -310,7 +310,7 @@ outofcalc:
 scrdrawlop:
                           move.w                 (a0)+,d0
                           move.l                 fromPt,a3                          ; Copper chunky
-                          adda.w                 scrintocop(pc,d0.w*2),a3
+                          adda.w                 d0,a3                              ; Enhanced: pens, x bytes in
                           move.l                 (a0)+,d1
  
                           bra                    pastscrinto                        ; skip forward
@@ -541,6 +541,7 @@ CurveDraw:
                           move.l                 yoff,d6
                           sub.l                  d6,topofwall
                           sub.l                  d6,botofwall
+                          jsr                    EnhWallH                           ; Enhanced: times S
 
                           move.l                 #databuffer,a1
                           move.l                 #SineTable,a3
@@ -632,16 +633,19 @@ curvecalc:
  ; d1=left x, d4=left end, d0=left dist
  ; d6=left angbright 
  
-                          divs                   d0,d1
+                          EDIVS                  d0,d1
                           add.w                  #47,d1
+                          ESITE                  2,2,95,143,47
  
                           move.l                 topofwall(pc),d5
-                          divs                   d0,d5
+                          EDIVS                  d0,d5
                           add.w                  #40,d5
+                          ESITE                  2,2,80,120,40
                           move.w                 d5,strtop
                           move.l                 botofwall(pc),d5
-                          divs                   d0,d5
+                          EDIVS                  d0,d5
                           add.w                  #40,d5
+                          ESITE                  2,2,80,120,40
                           move.w                 d5,strbot
  
                           SUPERVISOR             SetInstCacheOff
@@ -667,23 +671,27 @@ curvecalc:
                           add.w                  8(a1),d6
                           asr.w                  #1,d6
                           move.w                 d6,angbright
-                          divs                   d2,d3
+                          EDIVS                  d2,d3
                           add.w                  #47,d3
+                          ESITE                  2,2,95,143,47
                           move.w                 strtop(pc),12(a0)
                           move.w                 strbot(pc),16(a0)
                           move.l                 topofwall(pc),d6
-                          divs                   d2,d6
+                          EDIVS                  d2,d6
                           add.w                  #40,d6
+                          ESITE                  2,2,80,120,40
                           move.w                 d6,strtop
                           move.w                 d6,14(a0)
                           move.l                 botofwall(pc),d6
-                          divs                   d2,d6
+                          EDIVS                  d2,d6
                           add.w                  #40,d6
+                          ESITE                  2,2,80,120,40
                           move.w                 d6,strbot
                           move.w                 d6,18(a0)
                           move.w                 d3,2(a1)
                           blt.s                  .alloffleft
                           cmp.w                  #95,d1
+                          ESITE                  2,2,191,287,95
                           bgt.s                  .alloffleft
 
                           cmp.w                  d1,d3
@@ -918,16 +926,19 @@ CalcAndDraw:
                   
  ; d1=left x, d4=left end, d0=left dist 
  
-                          divs                   d0,d1
+                          EDIVS                  d0,d1
                           add.w                  #47,d1
+                          ESITE                  2,2,95,143,47
  
                           move.l                 topofwall(pc),d5
-                          divs                   d0,d5
+                          EDIVS                  d0,d5
                           add.w                  #40,d5
+                          ESITE                  2,2,80,120,40
                           move.w                 d5,strtop
                           move.l                 botofwall(pc),d5
-                          divs                   d0,d5
+                          EDIVS                  d0,d5
                           add.w                  #40,d5
+                          ESITE                  2,2,80,120,40
                           move.w                 d5,strbot
  
 .computeloop:
@@ -938,19 +949,22 @@ CalcAndDraw:
 .infront:
                           move.l                 #store,a0
                           move.l                 (a1),d3
-                          divs                   d2,d3
+                          EDIVS                  d2,d3
                           move.w                 6(a1),d5
                           add.w                  #47,d3
+                          ESITE                  2,2,95,143,47
                           move.w                 strtop(pc),12(a0)
                           move.l                 topofwall(pc),d6
-                          divs                   d2,d6
+                          EDIVS                  d2,d6
                           move.w                 strbot(pc),16(a0)
                           add.w                  #40,d6
+                          ESITE                  2,2,80,120,40
                           move.w                 d6,strtop
                           move.w                 d6,14(a0)
                           move.l                 botofwall(pc),d6
-                          divs                   d2,d6
+                          EDIVS                  d2,d6
                           add.w                  #41,d6
+                          ESITE                  2,2,81,121,41
                           move.w                 d6,strbot
                           move.w                 d6,18(a0)
                           move.w                 d3,2(a1)
@@ -1101,7 +1115,7 @@ drawwallPACK0:
                           move.b                 1(a5,d4.w*2),d1
                           and.b                  #31,d1
                           add.l                  d3,d4
-                          move.w                 (a2,d1.w*2),(a3)
+                          move.b                 (a2,d1.w),(a3)                     ; Enhanced: a pen
                           adda.w                 d0,a3
                           addx.w                 d2,d4
                           dbra                   d6,drawwallPACK0
@@ -1137,7 +1151,7 @@ drawwallPACK1:
                           lsr.w                  #5,d1
                           and.w                  #31,d1
                           add.l                  d3,d4
-                          move.w                 (a2,d1.w*2),(a3)
+                          move.b                 (a2,d1.w),(a3)                     ; Enhanced: a pen
                           adda.w                 d0,a3
                           addx.w                 d2,d4
                           dbra                   d6,drawwallPACK1
@@ -1172,7 +1186,7 @@ drawwallPACK2:
                           move.b                 (a5,d4.w*2),d1
                           lsr.b                  #2,d1
                           add.l                  d3,d4
-                          move.w                 (a2,d1.w*2),(a3)
+                          move.b                 (a2,d1.w),(a3)                     ; Enhanced: a pen
                           adda.w                 d0,a3
                           addx.w                 d2,d4
                           dbra                   d6,drawwallPACK2
@@ -1218,10 +1232,10 @@ cliptopusesimple
 simplewalliPACK0:
                           move.b                 1(a5,d4.w*2),d1
                           and.b                  #31,d1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
 
 simplewallPACK0:
-                          move.w                 d3,(a3)
+                          move.b                 d3,(a3)
                           adda.w                 d0,a3
                           add.l                  d2,d4
                           bcc.s                  .noread
@@ -1229,7 +1243,7 @@ simplewallPACK0:
                           and.w                  d7,d4
                           move.b                 1(a5,d4.w*2),d1
                           and.b                  #31,d1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
 
 .noread:
                           dbra                   d6,simplewallPACK0
@@ -1245,10 +1259,10 @@ simplewalliPACK1:
                           move.w                 (a5,d4.w*2),d1
                           lsr.w                  #5,d1
                           and.w                  #31,d1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
 
 simplewallPACK1:
-                          move.w                 d3,(a3)
+                          move.b                 d3,(a3)
                           adda.w                 d0,a3
                           add.l                  d5,d4
                           bcc.s                  .noread
@@ -1257,7 +1271,7 @@ simplewallPACK1:
                           move.w                 (a5,d4.w*2),d1
                           lsr.w                  #5,d1
                           and.w                  #31,d1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
 
 .noread:
                           dbra                   d6,simplewallPACK1
@@ -1273,10 +1287,10 @@ simplewalliPACK2:
                           move.b                 (a5,d4.w*2),d1
                           lsr.b                  #2,d1
                           and.b                  #31,d1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
 
 simplewallPACK2:
-                          move.w                 d3,(a3)
+                          move.b                 d3,(a3)
                           adda.w                 d0,a3
                           add.l                  d5,d4
                           bcc.s                  .noread
@@ -1284,7 +1298,7 @@ simplewallPACK2:
                           and.w                  d7,d4
                           move.b                 (a5,d4.w*2),d1
                           lsr.b                  #2,d1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
 
 .noread:
                           dbra                   d6,simplewallPACK2
@@ -1311,10 +1325,12 @@ simplewallPACK2:
 **********************************************************
 
 gotoend:
+                          bsr                    EnhStripLonger                     ; Enhanced: S - 1 lines more at both ends
                           add.l                  timeslarge(pc,d5.w*4),a3 
                           move.w                 d5,d4
                           move.l                 4(a1,d2.w*8),d0
                           move.l                 (a1,d2.w*8),d2
+                          BYS                    d2                                 ; Enhanced: S times the lines
                           moveq                  #0,d3
                           move.w                 d2,d3
                           swap                   d2
@@ -1349,7 +1365,7 @@ cliptop:
 timeslarge:
 
 val                       SET                    widthOffset
-                          REPT                   80
+                          REPT                   FULL_H+1                           ; Enhanced: 241 lines
                           dc.l                   val
 val                       SET                    val+widthOffset
                           ENDR
@@ -1411,7 +1427,7 @@ drawwalldimthruPACK0:
                           move.b                 1(a5,d4.w*2),d1
                           and.b                  #31,d1
                           beq.s                  .holey
-                          move.w                 (a4,d1.w*2),(a3)
+                          move.b                 (a4,d1.w),(a3)                     ; Enhanced: a pen
 
 .holey:
                           adda.w                 d0,a3
@@ -1431,7 +1447,7 @@ drawwallthruPACK0:
                           move.b                 1(a5,d4.w*2),d1
                           and.b                  #31,d1
                           beq.s                  .holey
-                          move.w                 (a2,d1.w*2),(a3)
+                          move.b                 (a2,d1.w),(a3)                     ; Enhanced: a pen
 
 .holey:
                           adda.w                 d0,a3
@@ -1454,7 +1470,7 @@ drawwalldimthruPACK1:
                           lsr.w                  #5,d1
                           and.w                  #31,d1
                           beq.s                  .holey
-                          move.w                 (a4,d1.w*2),(a3)
+                          move.b                 (a4,d1.w),(a3)                     ; Enhanced: a pen
 
 .holey:
                           adda.w                 d0,a3
@@ -1475,7 +1491,7 @@ drawwallthruPACK1:
                           lsr.w                  #5,d1
                           and.w                  #31,d1
                           beq.s                  .holey
-                          move.w                 (a2,d1.w*2),(a3)
+                          move.b                 (a2,d1.w),(a3)                     ; Enhanced: a pen
 
 .holey:
                           adda.w                 d0,a3
@@ -1496,7 +1512,7 @@ drawwalldimthruPACK2:
                           lsr.b                  #2,d1
                           and.b                  #31,d1
                           beq.s                  .holey
-                          move.w                 (a4,d1.w*2),(a3)
+                          move.b                 (a4,d1.w),(a3)                     ; Enhanced: a pen
 
 .holey:
                           adda.w                 d0,a3
@@ -1517,7 +1533,7 @@ drawwallthruPACK2:
                           lsr.b                  #2,d1
                           and.b                  #31,d1
                           beq.s                  .holey
-                          move.w                 (a2,d1.w*2),(a3)
+                          move.b                 (a2,d1.w),(a3)                     ; Enhanced: a pen
 
 .holey:
                           adda.w                 d0,a3
@@ -1562,10 +1578,10 @@ usea2thru:
 simplewallthruiPACK0:
                           move.b                 1(a5,d4.w*2),d1
                           and.b                  #31,d1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
 
 simplewallthruPACK0:
-                          move.w                 d3,(a3)
+                          move.b                 d3,(a3)
                           adda.w                 d0,a3
                           add.l                  d5,d4
                           bcc.s                  noreadthruPACK0
@@ -1576,7 +1592,7 @@ maybeholePACK0:
                           move.b                 1(a5,d4.w*2),d1
                           and.b                  #31,d1
                           beq.s                  holeysimplePACK0
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
                           dbra                   d6,simplewallthruPACK0
                           rts
 
@@ -1612,10 +1628,10 @@ simplewallthruiPACK1:
                           move.w                 (a5,d4.w*2),d1
                           lsr.w                  #5,d1
                           and.w                  #31,d1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
 
                           simplewallthruPACK1    :
-                          move.w                 d3,(a3)
+                          move.b                 d3,(a3)
                           adda.w                 d0,a3
                           add.l                  d5,d4
                           bcc.s                  noreadthruPACK1
@@ -1627,7 +1643,7 @@ maybeholePACK1:
                           lsr.w                  #5,d1
                           and.w                  #31,d1
                           beq.s                  holeysimplePACK1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
                           dbra                   d6,simplewallthruPACK1
                           rts
 
@@ -1663,10 +1679,10 @@ simplewallthruiPACK2:
                           move.b                 (a5,d4.w*2),d1
                           lsr.b                  #2,d1
                           and.b                  #31,d1
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
 
 simplewallthruPACK2:
-                          move.w                 d3,(a3)
+                          move.b                 d3,(a3)
                           adda.w                 d0,a3
                           add.l                  d5,d4
                           bcc.s                  noreadthruPACK2
@@ -1678,7 +1694,7 @@ maybeholePACK2:
                           lsr.b                  #2,d1
                           and.b                  #31,d1
                           beq.s                  holeysimplePACK2
-                          move.w                 (a2,d1.w*2),d3
+                          move.b                 (a2,d1.w),d3                       ; Enhanced: a pen
                           dbra                   d6,simplewallthruPACK2
                           rts
 
@@ -1709,6 +1725,7 @@ gotoendthru:
                           move.w                 d5,d4
                           move.l                 4(a1,d2.w*8),d0
                           move.l                 (a1,d2.w*8),d2
+                          BYS                    d2                                 ; Enhanced: S times the lines
                           moveq                  #0,d3
                           move.w                 d2,d3
                           swap                   d2
@@ -1745,7 +1762,7 @@ cliptopthru:
 timeslargethru:
 
 val                       SET                    widthOffset
-                          REPT                   80
+                          REPT                   FULL_H+1                           ; Enhanced: 241 lines
                           dc.l                   val
 val                       SET                    val+widthOffset
                           ENDR
@@ -1782,7 +1799,7 @@ itsawalldraw:
                           move.w                 (a0)+,d1
                           move.l                 #walltiles,a3
                           move.l                 (a3,d1.w*4),a3
-                          move.l                 a3,PaletteAddr
+                          bsr                    EnhWallPal                         ; Enhanced: the wall's pens (d1 = its number)
                           add.l                  #64*32,a3
                           move.l                 a3,ChunkAddr
  
@@ -1813,6 +1830,7 @@ itsawalldraw:
                           sub.l                  d6,topofwall
                           move.l                 (a0)+,botofwall
                           sub.l                  d6,botofwall
+                          jsr                    EnhWallH                           ; Enhanced: times S
  
  
                           move.w                 (a0)+,wallbrightoff
@@ -1844,6 +1862,7 @@ cliptotestfirstbehind:
                           add.l                  (a5,d2*8),d3
                           move.w                 (a6,d2*2),d6
                           sub.w                  #47,d6
+                          ESITE                  2,2,95,143,47
                           ext.l                  d6
                           cmp.l                  d6,d3
                           bge                    wallfacingaway
@@ -1861,6 +1880,7 @@ cliptotestsecbehind:
                           add.l                  (a5,d0*8),d3
                           move.w                 (a6,d0*2),d6
                           sub.w                  #47,d6
+                          ESITE                  2,2,95,143,47
                           ext.l                  d6
                           cmp.l                  d6,d3
                           ble                    wallfacingaway
@@ -1869,6 +1889,7 @@ cliptotestsecbehind:
 pastclip:
                           move.w                 (a6,d0*2),d3
                           cmp.w                  #95,d3
+                          ESITE                  2,2,191,287,95
                           bgt                    wallfacingaway
                           cmp.w                  (a6,d2*2),d3
                           bge                    wallfacingaway

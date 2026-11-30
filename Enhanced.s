@@ -114,4 +114,5 @@ _gwall:                   dc.w       8                                   ; wallc
 
                           include    "EnhPalette.s"
                           include    "EnhDisplay.s"
+                          include    "EnhRender.s"
                           opt        o+

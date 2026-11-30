@@ -16,6 +16,7 @@ InitCopperScrn:
  *********************************************************************
 ; View setup
 
+                          IFD        ENHWORDS                          ; Enhanced.s: the lists hold pens
                           move.l     copScrn1,a1
                           move.l     copScrn2,a2
                           move.l     copScrnBuff,a3
@@ -56,6 +57,7 @@ clrCop:
                           move.l     #$00880000,(a1)+                  ; copjmp1
                           move.l     #$00880000,(a2)+                  ; copjmp1
   
+                          ENDC
                           clr.b      bigSmall
                           jsr        PutInSmallScr
   
@@ -71,6 +73,7 @@ PutInLargeScr:
 ***************************************************************************
 ; Copper chunky lines
 
+                          IFD        ENHWORDS                          ; Enhanced.s: the lists hold pens, not moves
                           move.l     #HealthPal,a5
                           move.l     copScrn1,a0
                           move.l     copScrn2,a2
@@ -150,6 +153,7 @@ PutInLargeScr:
                           adda.w     #widthOffset,a0
                           adda.w     #widthOffset,a2
                           dbra       d0,.fillcop
+                          ENDC
 
 ***************************************************************************
 
@@ -257,6 +261,7 @@ PutInSmallScr:
 ***************************************************************************
 ; Copper chunky lines
 
+                          IFD        ENHWORDS                          ; Enhanced.s: the lists hold pens, not moves
                           move.l     #HealthPal,a5
                           move.l     copScrn1,a0                       ; filled with CopNop
                           move.l     copScrn2,a2
@@ -329,6 +334,7 @@ PutInSmallScr:
                           adda.w     #widthOffset,a0                   ; +416 (
                           adda.w     #widthOffset,a2                                                            
                           dbra       d0,.fillcop
+                          ENDC
 
 ***************************************************************************
 
@@ -442,12 +448,11 @@ PutInSmallScr:
 AllocCopperScrnMemory:
 ; the two lists are Enhanced.s's, in fast memory
                           jsr        EnhAllocLists
-
-                          move.l     #MEMF_FAST|MEMF_CLEAR,d1
-                          move.l     #(widthOffset*scrheight)+16,d0
-                          move.l     4.w,a6
-                          jsr        _LVOAllocMem(a6)
-                          move.l     d0,copScrnBuff
+; no fast buffer: the lists are in fast memory (and it would be a list's size), so the
+; pause screen's fast buffer option is off and cannot be set
+                          clr.l      copScrnBuff
+                          clr.w      USECOPBUFFER
+                          clr.w      TOPPOPT
 
                           rts
 

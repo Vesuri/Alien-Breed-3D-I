@@ -34,6 +34,7 @@ LABEL               EQU "EXTE"                                                  
                           include            "AB3DI.i"
                           include            "macros.i"
                           include            "defs.i"
+                          include            "EnhMacros.i"
 
                           include            "exec/memory.i"
                           include            "exec/execbase.i"
@@ -58,12 +59,13 @@ ENABLESEEWALL       EQU 0                                                       
 ENABLEADVSERIAL     EQU 0                                                                ; Note: Not tested!
 ENABLEENDSCROLLTEST EQU 0
 
-; Enhanced resolution (Enhanced.s); stage 1: the game's 96x80 colour words, converted
-ENHWORDS            EQU 1
-
 *********************************************************************************************
 
                           SECTION            MainCode,CODE_F
+                          pushsection                           ; Enhanced: the view sites (ESITE), to EnhSitesEnd
+                          SECTION            EnhSites,DATA
+EnhSitesStart:
+                          popsection
 
 *********************************************************************************************
 
@@ -1950,11 +1952,14 @@ noze:
 
                           move.w             #0,leftclip
                           move.w             #96,rightclip
+                          ESITE              6,2,192,288,96
                           move.w             #0,deftopclip
  
                           move.w             #79,defbotclip
+                          ESITE              6,2,159,239,79
                           move.w             #0,topclip
                           move.w             #79,botclip
+                          ESITE              6,2,159,239,79
 
                           bsr                DrawDisplay 
 
@@ -1996,11 +2001,14 @@ drawSlavePlr2:
 
                           move.w             #0,leftclip
                           move.w             #96,rightclip
+                          ESITE              6,2,192,288,96
                           move.w             #0,deftopclip
 
                           move.w             #79,defbotclip
+                          ESITE              6,2,159,239,79
                           move.w             #0,topclip
                           move.w             #79,botclip
+                          ESITE              6,2,159,239,79
 
                           bsr                DrawDisplay
 
@@ -3509,6 +3517,7 @@ outoffind:
 
                           move.w             #0,leftclip
                           move.w             #96,rightclip
+                          ESITE              6,2,192,288,96
                           moveq              #0,d7
                           move.w             2(a1),d7
                           blt.s              outofrcliplop
@@ -3545,6 +3554,7 @@ intorcliplop:		          ; clips
 outofrcliplop:
                           move.w             leftclip,d0
                           cmp.w              #96,d0
+                          ESITE              2,2,192,288,96
                           bge                dontbothercantseeit
                           move.w             rightclip,d1
                           blt                dontbothercantseeit
@@ -3905,12 +3915,14 @@ itsachunkyfloor:
                           subq.w             #7,d0
                           st                 usebumps
                           sub.w              #12,topclip
+                          ESITE              6,2,24,36,12
                           ; add.w #10,botclip
                           clr.b              smoothbumps
                           clr.b              usewater
                           move.l             #BumpLine,LineRoutineToUse
                           jsr                itsafloordraw
                           add.w              #12,topclip
+                          ESITE              6,2,24,36,12
                           ; sub.w #10,botclip
                           bra                polyloop 
  
@@ -4115,7 +4127,7 @@ RotateLevelPts:
  
 pointrotlop:
                           move.w             (a0)+,d7
-                          blt.s              outofpointrot
+                          blt                outofpointrot
  
                           move.w             (a3,d7*4),d0
                           sub.w              d4,d0
@@ -4131,6 +4143,7 @@ pointrotlop:
                           swap               d2
                           ext.l              d2
                           asl.l              #7,d2
+                          TIMESS             d2                       ; Enhanced: x times S
                           add.l              xwobble,d2
                           move.l             d2,(a1,d7*8)
 
@@ -4151,17 +4164,19 @@ pointrotlop:
 
 onrightsomewhere:
                           move.w             #96,d2
+                          ESITE              2,2,192,288,96
                           bra.b              putin
 
 ptnotbehind:
 
-                          divs               d1,d2
+                          EDIVS              d1,d2                    ; Enhanced: the clamped divide
                           add.w              #47,d2
+                          ESITE              2,2,95,143,47
 
 putin:
                           move.w             d2,(a2,d7*2)
  
-                          bra.b              pointrotlop
+                          bra                pointrotlop
 
 outofpointrot:
 
@@ -4355,6 +4370,7 @@ RotateObjectPts:
                           move.w             d1,(a1)+
                           ext.l              d2
                           asl.l              #7,d2
+                          TIMESS             d2                       ; Enhanced: x times S
                           add.l              xwobble,d2
                           move.l             d2,(a1)+
                           sub.l              xwobble,d2
@@ -4396,24 +4412,30 @@ okleftend:
 
 somevis:
                           cmp.w              #95,d0
+                          ESITE              2,2,191,287,95
                           ble.s              somevis2
                           rts
 
 somevis2:
                           cmp.w              #95,d1
+                          ESITE              2,2,191,287,95
                           ble.s              okrightend
                           move.w             #95,d1
+                          ESITE              2,2,191,287,95
 
 okrightend:
                           sub.w              d0,d1
                           blt.s              wrongbloodywayround
-                          lea                brightentab,a4
+                          movea.l            EnhArea,a4               ; Enhanced: pen to pen, brighter
+                          adda.l             #PA_LIGHT,a4
+                          moveq              #0,d7
                           lea                objintocop,a1
                           lea                (a1,d0.w*2),a1
  
                           move.l             fromPt,a3                                   ; Copper chunky
                           move.w             #widthOffset,d6
                           move.w             #79,d2
+                          ESITE              2,2,159,239,79
 
 lacross:
                           move.w             d2,d3
@@ -4422,8 +4444,8 @@ lacross:
 
 ldown:
                           add.w              d6,a2
-                          move.w             (a2),d7
-                          move.w             (a4,d7.w*2),(a2)
+                          move.b             (a2),d7                  ; Enhanced: a pen
+                          move.b             (a4,d7.w),(a2)           ; Enhanced: a pen
                           dbra               d3,ldown
                           dbra               d1,lacross
  
@@ -4884,6 +4906,7 @@ NEWsetlclip:
                           ; move.l #96*65536,4(a6)
                           move.w             #0,leftclip
                           move.w             #96,rightclip
+                          ESITE              6,2,192,288,96
                           addq               #8,a6
                           addq               #2,a0
                           rts
@@ -4964,6 +4987,7 @@ FIRSTsetlrclip:
 
 .ignoreboth:
                           move.w             #96,rightclip
+                          ESITE              6,2,192,288,96
                           move.w             #0,leftclip
                           addq               #2,a0
                           rts
@@ -5098,6 +5122,7 @@ itsafloordraw:
  
                           move.w             botclip,d7
                           sub.w              #40,d7
+                          ESITE              2,2,80,120,40
                           ble.s              dontdrawreturn
                           sub.w              flooryoff,d6
                           bgt.s              below
@@ -5141,6 +5166,7 @@ aboveplayer:
                           btst               #1,d0
                           beq.s              dontdrawreturn
                           move.w             #40,d7
+                          ESITE              2,2,80,120,40
                           sub.w              topclip,d7 
                           ble.s              dontdrawreturn
                           move.w             #1,d0
@@ -5152,6 +5178,7 @@ below:
                           beq.s              dontdrawreturn
                           move.w             d6,distaddr
                           muls               #64,d6
+                          ESITE              2,2,128,192,64
                           move.l             d6,ypos
                           divs               d7,d6                                       ; zpos of bottom visible line
                           move.w             d6,minz
@@ -5213,6 +5240,7 @@ somefloortodraw:
                           bne                goursides
 
                           move.w             #80,top
+                          ESITE              6,2,160,240,80
                           move.w             #-1,bottom
                           move.w             #0,drawit
                           move.l             #Rotated,a1
@@ -5243,8 +5271,9 @@ sideloop:
                           add.l              (a1,d3*8),d0
                           move.w             minz,d4
                           move.w             (a2,d3*2),d2
-                          divs               d4,d0
+                          EDIVS              d4,d0                    ; Enhanced: the clamped divide
                           add.w              #47,d0
+                          ESITE              2,2,95,143,47
                           move.l             ypos,d3
                           divs               d5,d3
                           move.w             bottomline,d1 
@@ -5267,8 +5296,9 @@ firstinfront:
                           add.l              (a1,d1*8),d2
                           move.w             minz,d5
                           move.w             (a2,d1*2),d0
-                          divs               d5,d2
+                          EDIVS              d5,d2                    ; Enhanced: the clamped divide
                           add.w              #47,d2
+                          ESITE              2,2,95,143,47
                           move.l             ypos,d1
                           divs               d4,d1
                           move.w             bottomline,d3 
@@ -5503,6 +5533,7 @@ sbr:                      dc.w               0
 goursides:
 
                           move.w             #80,top
+                          ESITE              6,2,160,240,80
                           move.w             #-1,bottom
                           move.w             #0,drawit
                           move.l             #Rotated,a1
@@ -5546,13 +5577,14 @@ sideloopGOUR:
                           add.l              (a1,d3*8),d0
                           move.w             minz,d4
                           move.w             (a2,d3*2),d2
-                          divs               d4,d0
+                          EDIVS              d4,d0                    ; Enhanced: the clamped divide
                           add.w              #47,d0
+                          ESITE              2,2,95,143,47
                           move.l             ypos,d3
                           divs               d5,d3
  
                           move.w             bottomline,d1 
-                          bra.b              lineclippedGOUR
+                          bra                lineclippedGOUR
 
 firstinfrontGOUR:
                           move.w             6(a1,d3*8),d5                               ; sec z
@@ -5579,8 +5611,9 @@ firstinfrontGOUR:
                           add.l              (a1,d1*8),d2
                           move.w             minz,d5
                           move.w             (a2,d1*2),d0
-                          divs               d5,d2
+                          EDIVS              d5,d2                    ; Enhanced: the clamped divide
                           add.w              #47,d2
+                          ESITE              2,2,95,143,47
                           move.l             ypos,d1
                           divs               d4,d1
                           move.w             bottomline,d3 
@@ -5907,7 +5940,10 @@ pastsides:
  
                           move.w             #widthOffset,linedir
                           move.l             fromPt,a6                                   ; Copper chunky
-                          lea                widthOffset*41(a6),a6
+                          opt                o-                       ; (not a lea: the site is a long)
+                          adda.l             #widthOffset*41,a6       ; Enhanced: the eye line + 1, a long
+                          opt                o+
+                          ESITE              4,4,81*widthOffset,121*widthOffset,41*widthOffset
                           move.w             (a0)+,scaleval
                           move.w             (a0)+,whichtile
                           move.w             (a0)+,d6
@@ -5957,10 +5993,10 @@ linedir:                  dc.w               0
 distaddr:                 dc.w               0
  
 minz:                     dc.w               0
-leftsidetab:              ds.w               180
-rightsidetab:             ds.w               180
-leftbrighttab:            ds.w               180
-rightbrighttab:           ds.w               180
+leftsidetab:              ds.w               256                     ; Enhanced: 256 lines
+rightsidetab:             ds.w               256                     ; Enhanced: 256 lines
+leftbrighttab:            ds.w               256                     ; Enhanced: 256 lines
+rightbrighttab:           ds.w               256                     ; Enhanced: 256 lines
  
 pointBrights:             dc.l               0
 currentPointBrights:      ds.l               1000
@@ -5982,6 +6018,7 @@ pastscale:
                           move.w             top(pc),d1
  
                           move.w             #39,d7
+                          ESITE              2,2,79,119,39
                           sub.w              d1,d7
                           move.w             d7,disttobot
  
@@ -5990,6 +6027,7 @@ pastscale:
                           beq.s              clipfloor
  
                           move.w             #40,d3
+                          ESITE              2,2,80,120,40
                           move.w             d3,d4
                           sub.w              topclip,d3
                           sub.w              botclip,d4
@@ -6010,10 +6048,12 @@ pastscale:
 clipfloor:
                           move.w             botclip,d4
                           sub.w              #40,d4
+                          ESITE              2,2,80,120,40
                           cmp.w              d4,d1
                           bge                predontdrawfloor
                           move.w             topclip,d3
                           sub.w              #40,d3
+                          ESITE              2,2,80,120,40
                           cmp.w              d3,d1
                           bge.s              .nocliptopfloor
                           move.w             d3,d1
@@ -6031,6 +6071,7 @@ doneclip:
                           ; move.l #dists,a2
                           move.w             distaddr,d0
                           muls               #64,d0
+                          ESITE              2,2,128,192,64
                           move.l             d0,a2
                           ; muls #25,d0
                           ; adda.w d0,a2
@@ -6044,7 +6085,7 @@ doneclip:
 .notzero:
                           muls               linedir,d1
                           add.l              d1,a6
-                          move.l             #floorScaleCols,a1
+                          movea.l            EnhFloorPens,a1          ; Enhanced: the floors' pens
                           move.l             LineRoutineToUse,a5
  
                           tst.b              gourfloor
@@ -6297,7 +6338,7 @@ noclipleftGOUR:
                           move.l             a6,a3
                           movem.l            d0/d7/a2/a4/a5/a6,-(a7)
                           move.w             dst,d0
-                          lea                floorScaleCols,a1
+                          movea.l            EnhFloorPens,a1          ; Enhanced: the floors' pens
                           move.l             floortile,a0
                           adda.w             whichtile,a0
                           jsr                pastfloorbright
@@ -6378,7 +6419,7 @@ dofloornoclipGOUR:
                           movem.l            d0/d7/a2/a4/a5/a6,-(a7)
                           move.w             d6,d0
                           move.w             d0,dst
-                          lea                floorScaleCols,a1
+                          movea.l            EnhFloorPens,a1          ; Enhanced: the floors' pens
                           move.l             floortile,a0
                           adda.w             whichtile,a0
                           jsr                pastfloorbright
@@ -6432,11 +6473,11 @@ SimpleFloorLine:
                           tst.b              CLRNOFLOOR
                           beq                notBlackFloor
 
-                          moveq              #0,d0
+                          move.l             EnhBlack,d0              ; Enhanced: black's pen
                           bra                doBlack
 
 notBlackFloor:
-                          move.l             #PLAINSCALE,a2
+                          movea.l            EnhPlain,a2              ; Enhanced: as pens
  
                           move.w             d0,d2
                           move.w             lighttype,d1
@@ -6475,25 +6516,11 @@ doBlack:
 ; Originally "move.w d0,val(a3)" ($3740,val) but build change it to one word command.
 
 doacrossline:
-
-val                       SET                0
-                          REPT               32
-                          dc.w               $3740,val
-val                       SET                val+4
+val                       SET                0                        ; Enhanced: move.b d0,x(a3) for each
+                          REPT               FULL_W                   ; of the 288 pens
+                          dc.w               $1740,val
+val                       SET                val+1
                           ENDR
-                          
-val                       SET                val+4
-                          REPT               32
-                          dc.w               $3740,val
-val                       SET                val+4
-                          ENDR
-
-val                       SET                val+4
-                          REPT               32
-                          dc.w               $3740,val
-val                       SET                val+4
-                          ENDR
-
                           rts
 
 *********************************************************************************************
@@ -6547,7 +6574,7 @@ FloorLine:
                           move.w             #28,d1
 
 .smallbright:
-                          lea                floorScaleCols,a1
+                          movea.l            EnhFloorPens,a1          ; Enhanced: the floors' pens
                           add.l              floorbright(pc,d1.w*4),a1
                           bra                pastfloorbright
 
@@ -6615,41 +6642,41 @@ pastast:
  
 *********************************************************************************************
 
-floorbright:
-                          dc.l               512*0
-                          dc.l               512*1
-                          dc.l               512*1
-                          dc.l               512*2
-                          dc.l               512*2
+floorbright:                                                   ; Enhanced: rows of 256 pens
+                          dc.l               256*0
+                          dc.l               256*1
+                          dc.l               256*1
+                          dc.l               256*2
+                          dc.l               256*2
  
-                          dc.l               512*3
-                          dc.l               512*3
-                          dc.l               512*4
-                          dc.l               512*4
-                          dc.l               512*5
+                          dc.l               256*3
+                          dc.l               256*3
+                          dc.l               256*4
+                          dc.l               256*4
+                          dc.l               256*5
  
-                          dc.l               512*5
-                          dc.l               512*6
-                          dc.l               512*6
-                          dc.l               512*7
-                          dc.l               512*7
+                          dc.l               256*5
+                          dc.l               256*6
+                          dc.l               256*6
+                          dc.l               256*7
+                          dc.l               256*7
  
-                          dc.l               512*8
-                          dc.l               512*8
-                          dc.l               512*9
-                          dc.l               512*9
-                          dc.l               512*10
+                          dc.l               256*8
+                          dc.l               256*8
+                          dc.l               256*9
+                          dc.l               256*9
+                          dc.l               256*10
  
-                          dc.l               512*10
-                          dc.l               512*11
-                          dc.l               512*11
-                          dc.l               512*12
-                          dc.l               512*12
+                          dc.l               256*10
+                          dc.l               256*11
+                          dc.l               256*11
+                          dc.l               256*12
+                          dc.l               256*12
  
-                          dc.l               512*13
-                          dc.l               512*13
-                          dc.l               512*14
-                          dc.l               512*14
+                          dc.l               256*13
+                          dc.l               256*13
+                          dc.l               256*14
+                          dc.l               256*14
 
 *********************************************************************************************
 
@@ -6720,10 +6747,12 @@ scaleprog:
  
                           muls.l             d6,d3:d1
                           asr.l              #6,d1
+                          BYS                d1                       ; Enhanced: the steps for S times the pixels
                           add.l              d1,d4
 
                           muls.l             d6,d3:d2
                           asr.l              #6,d2
+                          BYS                d2
                           add.l              d2,d5
                           move.l             a4,d1
                           move.l             a5,d2
@@ -6742,6 +6771,8 @@ nomultleft:
 
                           asr.l              #6,d1
                           asr.l              #6,d2
+                          BYS                d1                       ; Enhanced: the steps for S times the pixels
+                          BYS                d2
                           move.w             d1,a4
                           move.w             d2,a5
                           asr.l              #8,d2
@@ -6765,88 +6796,11 @@ nomultleft:
  
                           moveq              #0,d0
 
-                          tst.w              a2
-                          beq                startatleftedge
- 
-                          move.w             widthleft(pc),d4
- 
-                          move.w             rightedge(pc),d3
-                          cmp.w              #31,a2
-                          bgt.s              notinfirststrip
-                          lea                (a3,a2.w*4),a3
-                          cmp.w              #32,d3
-                          ble.s              allinfirststrip
-                          move.w             #32,d7
-                          sub.w              d7,d3
-                          sub.w              a2,d7
-                          bra                intofirststrip
-
-allinfirststrip:
+                          move.w             rightedge(pc),d3         ; Enhanced: pens, no banks: the span
+                          lea                (a3,a2.w),a3
                           sub.w              a2,d3
                           move.w             d3,d7
-                          move.w             #0,d4
-                          bra.b              allintofirst
-
-notinfirststrip:
-                          sub.w              #32,a2
-                          sub.w              #32,d3
-                          adda.w             #33*4,a3
-                          cmp.w              #31,a2
-                          bgt.s              notstartinsec
-                          lea                (a3,a2.w*4),a3
-                          cmp.w              #32,d3
-                          ble.s              allinsecstrip
-                          move.w             #32,d7
-                          sub.w              d7,d3
-                          sub.w              a2,d7
-                          move.w             d3,d4
-                          bra.b              allintofirst
-
-allinsecstrip:
-                          sub.w              a2,d3
-                          move.w             d3,d7
-                          move.w             #0,d4
-                          bra.b              allintofirst
-                          rts
-
-*********************************************************************************************
-
-notstartinsec:
-
-                          sub.w              #32,a2
-                          sub.w              #32,d3
-                          adda.w             #33*4,a3
-                          lea                (a3,a2.w*4),a3
-                          cmp.w              #32,d3
-                          ble.s              allinthirdstrip
-                          move.w             #32,d7
-                          sub.w              d7,d3
-                          sub.w              a2,d7
-                          move.w             d3,d4
-                          bra.b              allintofirst
-                          rts
-
-allinthirdstrip:
-                          sub.w              a2,d3
-                          move.w             d3,d7
-                          move.w             #0,d4
-                          bra.b              allintofirst
-                          rts
-
-startatleftedge:
-                          move.w             rightedge(pc),d3
-                          sub.w              a2,d3
- 
-                          move.w             d3,d7
-                          cmp.w              #32,d7
-                          ble.s              .notoowide
-                          move.w             #32,d7
-
-.notoowide:
-                          sub.w              d7,d3
-
-intofirststrip:
-                          move.w             d3,d4
+                          moveq              #0,d4
 
 allintofirst:
                           move.w             startsmoothx,d3
@@ -6893,8 +6847,7 @@ backbefore:
                           and.w              d1,d5
                           move.b             (a0,d5.w*4),d0
                           add.w              a4,d3
-                          move.w             (a1,d0.w*2),(a3)
-                          addq               #4,a3
+                          move.b             (a1,d0.w),(a3)+          ; Enhanced: a pen
                           addx.l             d6,d5
                           dbcs               d7,acrossscrn
                           dbcc               d7,backbefore
@@ -6904,8 +6857,7 @@ acrossscrn:
                           and.w              d1,d5
                           move.b             (a0,d5.w*4),d0
                           add.w              a4,d3
-                          move.w             (a1,d0.w*2),(a3)
-                          addq               #4,a3
+                          move.b             (a1,d0.w),(a3)+          ; Enhanced: a pen
                           addx.l             d2,d5
                           dbcs               d7,acrossscrn
                           dbcc               d7,backbefore
@@ -6976,8 +6928,7 @@ backbeforegour:
 
 .nomoreb:
                           add.w              a4,d3
-                          move.w             (a1,d0.w*2),(a3)
-                          addq               #4,a3 
+                          move.b             (a1,d0.w),(a3)+          ; Enhanced: a pen
                           addx.l             d6,d5
                           dbcs               d7,acrossscrngour
                           dbcc               d7,backbeforegour
@@ -6992,8 +6943,7 @@ acrossscrngour:
 
 .nomoreb:
                           add.w              a4,d3
-                          move.w             (a1,d0.w*2),(a3)
-                          addq               #4,a3
+                          move.b             (a1,d0.w),(a3)+          ; Enhanced: a pen
                           addx.l             d2,d5
                           dbcs               d7,acrossscrngour
                           dbcc               d7,backbeforegour
@@ -7071,14 +7021,13 @@ texturedwater:
 
                           add.w              wateroff,d5
 
-                          move.l             #brightentab,a1                                                      
+                          movea.l            EnhWaterPens,a1          ; Enhanced: the water's pens, rows of 256
                           move.w             dst,d0
                           clr.b              d0
  
-                          add.w              d0,d0
-                          cmp.w              #12*512,d0
+                          cmp.w              #12*256,d0
                           blt.s              .notoowater
-                          move.w             #12*512,d0
+                          move.w             #12*256,d0
  
 .notoowater:
                           adda.w             d0,a1
@@ -7127,9 +7076,8 @@ nonnnnneg:
 backbeforew:
                           and.w              d1,d5
                           move.w             (a0,d5.w*4),d0                              ; a0 = watertouse
-                          move.b             1(a3,a6.w),d0                                                       
-                          move.w             (a1,d0.w*2),(a3)                            ; From brightentab to screen
-                          addq               #4,a3                                       ; skip colval + colreg
+                          move.b             (a3,a6.l),d0             ; Enhanced: the reflected pen
+                          move.b             (a1,d0.w),(a3)+          ; Enhanced: a pen
 
                           add.w              a4,d3
                           addx.l             d6,d5
@@ -7142,9 +7090,8 @@ backbeforew:
 acrossscrnw:
                           and.w              d1,d5
                           move.w             (a0,d5.w*4),d0
-                          move.b             1(a3,a6.w),d0                                                                                
-                          move.w             (a1,d0.w*2),(a3)                            ; From brightentab to screen
-                          addq               #4,a3                                       ; skip colval + colreg
+                          move.b             (a3,a6.l),d0             ; Enhanced: the reflected pen
+                          move.b             (a1,d0.w),(a3)+          ; Enhanced: a pen
 
                           add.w              a4,d3
                           addx.l             d2,d5
@@ -8186,3 +8133,6 @@ welldone:                 incbin             "sounds/mt/WellDone.mt"
 endGame:                  incbin             "sounds/mt/EndGame.mt" 
 
 *********************************************************************************************
+
+                          SECTION            EnhSites,DATA
+EnhSitesEnd:

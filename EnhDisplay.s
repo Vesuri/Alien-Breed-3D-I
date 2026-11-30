@@ -34,10 +34,7 @@ DS_SCREEN	= WIDE_PLANE*8
 DS_HEAD		= $800			;a copper head
 DS_CHIP		= $1000+2*DS_HEAD+2*DS_SCREEN	;heads 4 KB aligned (one high word), screens
 
-SMALL_W		= 192			;the views' chunky sizes
-SMALL_H		= 160
-FULL_W		= 288
-FULL_H		= 240
+;the views' chunky sizes: SMALL_W, SMALL_H, FULL_W, FULL_H (EnhMacros.i)
 
 ; The lists: pixel x of row y at fromPt + (y + 1) * DS_STRIDE + x, pen bytes, lines of
 ; FULL_W bytes in both views (widthOffset), line 0 drawn by no writer (black).

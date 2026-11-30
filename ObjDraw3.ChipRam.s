@@ -215,8 +215,10 @@ glassobj:
  
                           move.l        ty3d,d6
                           sub.l         yoff,d6
-                          divs          d1,d6
+                          TIMESS             d6                       ; Enhanced: times S
+                          EDIVS              d1,d6                    ; Enhanced: the clamped divide
                           add.w         #40,d6
+                          ESITE              2,2,80,120,40
                           cmp.w         d3,d6
                           bge           objbehind
                           cmp.w         d2,d6
@@ -228,8 +230,10 @@ glassobj:
 
                           move.l        by3d,d6
                           sub.l         yoff,d6
-                          divs          d1,d6
+                          TIMESS             d6                       ; Enhanced: times S
+                          EDIVS              d1,d6                    ; Enhanced: the clamped divide
                           add.w         #40,d6
+                          ESITE              2,2,80,120,40
                           cmp.w         d2,d6
                           ble           objbehind
                           cmp.w         d3,d6
@@ -244,11 +248,14 @@ glassobj:
                           ext.l         d2
                           asl.l         #7,d2
                           sub.l         yoff,d2
-                          divs          d1,d2	
+                          TIMESS             d2                       ; Enhanced: times S
+                          EDIVS              d1,d2                    ; Enhanced: the clamped divide
                           add.w         #39,d2
+                          ESITE              2,2,79,119,39
  
-                          divs          d1,d0
+                          EDIVS              d1,d0                    ; Enhanced: the clamped divide
                           add.w         #47,d0                                                                        ; x pos of middle
+                          ESITE              2,2,95,143,47
 
 ; Need to calculate:
 ; Width of object in pixels
@@ -262,10 +269,7 @@ glassobj:
                           moveq         #0,d4
                           move.b        (a0)+,d3
                           move.b        (a0)+,d4
-                          asl.w         #7,d3
-                          asl.w         #7,d4
-                          divs          d1,d3                                                                         ; width in pixels
-                          divs          d1,d4                                                                         ; height in pixels
+                          bsr                EnhSize                  ; Enhanced: the half sizes times S
                           sub.w         d4,d2
                           sub.w         d3,d0
                           cmp.w         rightclipb,d0
@@ -288,9 +292,7 @@ glassobj:
                           mulu          d6,d7
                           move.b        -2(a0),d6
                           divu          d6,d7
-                          swap          d7
-                          clr.w         d7
-                          swap          d7
+                          bsr                EnhIndex                 ; Enhanced: the step index / S
 
                           lea           (a3,d7.l*8),a2                                                                ; pointer to horiz const
                           move.w        d1,d7
@@ -299,9 +301,7 @@ glassobj:
                           mulu          d6,d7
                           move.b        -1(a0),d6
                           divu          d6,d7
-                          swap          d7
-                          clr.w         d7
-                          swap          d7
+                          bsr                EnhIndex                 ; Enhanced: the step index / S
                           lea           (a3,d7.l*8),a3                                                                ; pointer to vertical c.
 
 ; CLIP OBJECT TO TOP AND BOTTOM OF THE VISIBLE DISPLAY
@@ -411,7 +411,8 @@ glassobj:
  
                           move.l        #WorkSpace,a0
 
-                          move.w        #63,d0
+                          moveq              #63,d0                   ; Enhanced: pens (glass)
+                          moveq              #0,d3
 
 .readinto:
                           swap          d0
@@ -428,7 +429,7 @@ glassobj:
                           move.w        #0,d7
 
 .readintodown:
-                          move.w        (a6),d3
+                          move.b             (a6),d3                  ; Enhanced: a pen
                           move.w        d3,(a0)+
                           add.w         d2,a6
                           add.w         d6,d7
@@ -490,7 +491,7 @@ glassobj:
                           move.w        (a4,d1.w*2),d3
                           blt.s         .itsbackground
                           move.w        (a5,d3.w*2),d3
-                          move.w        (a2,d3.w*2),(a6)
+                          move.b             (a2,d3.w),(a6)           ; Enhanced: a pen
 
 .itsbackground:
                           adda.w        #widthOffset,a6
@@ -539,8 +540,10 @@ BitMapObj:
  
                           move.l        ty3d,d6
                           sub.l         yoff,d6
-                          divs          d1,d6
+                          TIMESS             d6                       ; Enhanced: times S
+                          EDIVS              d1,d6                    ; Enhanced: the clamped divide
                           add.w         #40,d6
+                          ESITE              2,2,80,120,40
                           cmp.w         d3,d6
                           bge           objbehind
                           cmp.w         d2,d6
@@ -551,8 +554,10 @@ BitMapObj:
 
                           move.l        by3d,d6
                           sub.l         yoff,d6
-                          divs          d1,d6
+                          TIMESS             d6                       ; Enhanced: times S
+                          EDIVS              d1,d6                    ; Enhanced: the clamped divide
                           add.w         #40,d6
+                          ESITE              2,2,80,120,40
                           cmp.w         d2,d6
                           ble           objbehind
                           cmp.w         d3,d6
@@ -574,22 +579,22 @@ brighttoonot
 
 *********************************************************************************************
 
-objscalecols:
-                          dcb.w         2,64*0
-                          dcb.w         4,64*1
-                          dcb.w         4,64*2
-                          dcb.w         4,64*3
-                          dcb.w         4,64*4
-                          dcb.w         4,64*5
-                          dcb.w         4,64*6
-                          dcb.w         4,64*7
-                          dcb.w         4,64*8
-                          dcb.w         4,64*9
-                          dcb.w         4,64*10
-                          dcb.w         4,64*11
-                          dcb.w         4,64*12
-                          dcb.w         4,64*13
-                          dcb.w         20,64*14
+objscalecols:                                                             ; Enhanced: rows of 32 pens
+                          dcb.w         2,32*0
+                          dcb.w         4,32*1
+                          dcb.w         4,32*2
+                          dcb.w         4,32*3
+                          dcb.w         4,32*4
+                          dcb.w         4,32*5
+                          dcb.w         4,32*6
+                          dcb.w         4,32*7
+                          dcb.w         4,32*8
+                          dcb.w         4,32*9
+                          dcb.w         4,32*10
+                          dcb.w         4,32*11
+                          dcb.w         4,32*12
+                          dcb.w         4,32*13
+                          dcb.w         20,32*14
 
 *********************************************************************************************
 
@@ -599,11 +604,14 @@ pastobjscale:
                           ext.l         d2
                           asl.l         #7,d2
                           sub.l         yoff,d2
-                          divs          d1,d2	
+                          TIMESS             d2                       ; Enhanced: times S
+                          EDIVS              d1,d2                    ; Enhanced: the clamped divide
                           add.w         #39,d2
+                          ESITE              2,2,79,119,39
  
-                          divs          d1,d0
+                          EDIVS              d1,d0                    ; Enhanced: the clamped divide
                           add.w         #47,d0                                                                        ;x pos of middle
+                          ESITE              2,2,95,143,47
 
 ; Need to calculate:
 ; Width of object in pixels
@@ -617,10 +625,7 @@ pastobjscale:
                           moveq         #0,d4
                           move.b        (a0)+,d3
                           move.b        (a0)+,d4
-                          lsl.w         #7,d3
-                          lsl.w         #7,d4
-                          divs          d1,d3                                                                         ; width in pixels
-                          divs          d1,d4                                                                         ; height in pixels
+                          bsr                EnhSize                  ; Enhanced: the half sizes times S
                           sub.w         d4,d2
                           sub.w         d3,d0
                           cmp.w         rightclipb,d0
@@ -672,9 +677,7 @@ pastobjscale:
                           moveq         #0,d6
                           move.b        -2(a0),d6
                           divu          d6,d7
-                          swap          d7
-                          clr.w         d7
-                          swap          d7
+                          bsr                EnhIndex                 ; Enhanced: the step index / S
                           lea           (a3,d7.l*8),a2                                                                ; pointer to horiz const
                           move.w        d1,d7
                           move.b        7(a0),d6
@@ -683,9 +686,7 @@ pastobjscale:
                           moveq         #0,d6
                           move.b        -1(a0),d6
                           divu          d6,d7
-                          swap          d7
-                          clr.w         d7
-                          swap          d7
+                          bsr                EnhIndex                 ; Enhanced: the step index / S
                           lea           (a3,d7.l*8),a3                                                                ; pointer to vertical c.
 
 ; CLIP OBJECT TO TOP AND BOTTOM OF THE VISIBLE DISPLAY
@@ -797,7 +798,7 @@ drawrightside:
                           move.b        1(a0,d1.w*2),d0
                           and.b         #%00011111,d0
                           beq.s         .dontplotthisoneitsblack
-                          move.w        (a4,d0.w*2),(a6)
+                          move.b             (a4,d0.w),(a6)           ; Enhanced: a pen
 
 .dontplotthisoneitsblack:
                           adda.w        #widthOffset,a6
@@ -820,7 +821,7 @@ SecThird:
                           lsr.w         #5,d0
                           and.w         #%11111,d0
                           beq.s         .dontplotthisoneitsblack
-                          move.w        (a4,d0.w*2),(a6)
+                          move.b             (a4,d0.w),(a6)           ; Enhanced: a pen
 
 .dontplotthisoneitsblack:
                           adda.w        #widthOffset,a6
@@ -841,7 +842,7 @@ ThirdThird:
                           lsr.b         #2,d0
                           and.b         #%11111,d0
                           beq.s         .dontplotthisoneitsblack
-                          move.w        (a4,d0.w*2),(a6)
+                          move.b             (a4,d0.w),(a6)           ; Enhanced: a pen
                       
 .dontplotthisoneitsblack:
                           adda.w        #widthOffset,a6
@@ -874,7 +875,12 @@ PTR_PTR:                  dc.l          0
 *********************************************************************************************
 
                           ds.w          100
-objintocop:               incbin        "data/helper/XTOCOPX"
+objintocop:                                                             ; Enhanced: a column's offset in its
+x                         SET           0                                 ; line of pens, x
+                          REPT          FULL_W
+                          dc.w          x
+x                         SET           x+1
+                          ENDR
                           ds.w          100
 
 *********************************************************************************************
@@ -1008,11 +1014,7 @@ rotobj:
                           muls          d7,d4
                           muls          d6,d2
                           sub.l         d4,d2
-                          asr.l         #8,d2
-                          move.l        d2,(a4)+
-                          ext.l         d3
-                          asl.l         #7,d3
-                          move.l        d3,(a4)+
+                          bsr                EnhPVert                 ; Enhanced: x and y times S
                           move.w        (a3),d2
                           move.w        4(a3),d4
                           muls          d6,d4
@@ -1042,6 +1044,7 @@ rotobj:
                           ext.l         d2
                           asl.l         #7,d2
                           sub.l         yoff,d2
+                          TIMESS             d2                       ; Enhanced: times S
 
 convtoscr:
                           move.l        (a2),d3
@@ -1079,7 +1082,9 @@ convtoscr:
                           move.w        #-16383,d4
 .ylow:
                           add.w         #47,d3
+                          ESITE              2,2,95,143,47
                           add.w         #40,d4
+                          ESITE              2,2,80,120,40
                           move.w        d3,(a3)+
                           move.w        d4,(a3)+
 
@@ -1309,7 +1314,7 @@ toobright:
                           asl.w         #3,d1
 *****************************************************
 
-                          move.l        #TexturePal,a1
+                          movea.l            EnhPolyPens,a1           ; Enhanced: the polygons' pens
                           add.w         d1,a1                    
 
 *******************************************************
@@ -1419,7 +1424,7 @@ nocr:
 drawpol:
                           and.w         d1,d5
                           move.b        (a0,d5.w*4),d0                                                                ; a0 = TextureMaps
-                          move.w        (a1,d0.w*2),(a3)                                                              ; a1 = TexturePal, to copper screen
+                          move.b             (a1,d0.w),(a3)           ; Enhanced: a pen
                           adda.w        #widthOffset,a3
                           add.w         a5,d3
                           addx.l        d6,d5
@@ -1430,7 +1435,7 @@ drawpol:
 drawpol2:
                           and.w         d1,d5
                           move.b        (a0,d5.w*4),d0                                                                ; a0 = TextureMaps
-                          move.w        (a1,d0.w*2),(a3)                                                              ; a1 = TexturePal, to copper screen
+                          move.b             (a1,d0.w),(a3)           ; Enhanced: a pen
                           adda.w        #widthOffset,a3
                           add.w         a5,d3
                           addx.l        d4,d5
@@ -1448,7 +1453,7 @@ nodl:
 
 onToScr:
 val                       SET           widthOffset
-                          REPT          90
+                          REPT               FULL_H+1                 ; Enhanced: 241 lines
                           dc.l          val
 val                       SET           val+widthOffset
                           ENDR
@@ -1466,7 +1471,7 @@ gotlurvelyshading:
 ; a6 = copper list
 ; a0 = TextureMaps
 
-                          move.l        #TexturePal,a1
+                          movea.l            EnhPolyPens,a1           ; Enhanced: the polygons' pens
 
 *****************************************************
 ; Originally commented out
@@ -1605,7 +1610,7 @@ nocrg:
 
 onToScrG:
 val                       SET           widthOffset
-                          REPT          90
+                          REPT               FULL_H+1                 ; Enhanced: 241 lines
                           dc.l          val
 val                       SET           val+widthOffset
                           ENDR
@@ -1615,7 +1620,7 @@ val                       SET           val+widthOffset
 drawpolg: 
                           and.w         #63*256+63,d5                                                                 ; 16191 = %00111111 00111111
                           move.b        (a0,d5.w*4),d0                                                                ; a0 = texturemaps
-                          move.w        (a1,d0.w*2),(a3)                                                              ; a1 = texturepal : to copper screen
+                          move.b             (a1,d0.w),(a3)           ; Enhanced: a pen
                           adda.w        #widthOffset,a3
                           add.l         d2,d1
                           bcc.s         nonewb
@@ -1631,7 +1636,7 @@ nonewb:
 drawpol2g:
                           and.w         #63*256+63,d5                                                                 ; 16191 = %00111111 00111111
                           move.b        (a0,d5.w*4),d0                                                                ; a0 = texturemaps
-                          move.w        (a1,d0.w*2),(a3)                                                              ; a1 = texturepal : to copper screen
+                          move.b             (a1,d0.w),(a3)           ; Enhanced: a pen
                           adda.w        #widthOffset,a3
                           add.l         d2,d1
                           bcc.s         nonewb2
@@ -1652,7 +1657,7 @@ nodlg:
 *********************************************************************************************
 
 gotholesin:
-                          move.l        #TexturePal,a1
+                          movea.l            EnhPolyPens,a1           ; Enhanced: the polygons' pens
 
 *****************************************************                      
                           neg.w         d1
@@ -1662,7 +1667,7 @@ gotholesin:
 
 toobrighth:
                           asl.w         #8,d1
-                          lea           (a1,d1.w*2),a1
+                          lea                (a1,d1.w),a1             ; Enhanced: a row of pens
 *****************************************************
 
 dopolyh:
@@ -1745,7 +1750,7 @@ drawpolh:
                           and.w         d1,d5
                           move.b        (a0,d5.w*4),d0
                           beq.s         dontplot
-                          move.w        (a1,d0.w*2),(a3)                                                              ; to copper screen
+                          move.b             (a1,d0.w),(a3)           ; Enhanced: a pen
 
 dontplot:
                           adda.w        #widthOffset,a3
@@ -1759,7 +1764,7 @@ drawpol2h:
                           and.w         d1,d5
                           move.b        (a0,d5.w*4),d0
                           beq.s         dontplot2
-                          move.w        (a1,d0.w*2),(a3)                                                              ; to copper screen
+                          move.b             (a1,d0.w),(a3)           ; Enhanced: a pen
 
 dontplot2:
                           adda.w        #widthOffset,a3
@@ -1779,7 +1784,7 @@ nodlh:
 
 onToScrH:
 val                       SET           0
-                          REPT          90
+                          REPT               FULL_H+1                 ; Enhanced: 241 lines
                           dc.l          val
 val                       SET           val+widthOffset
                           ENDR
@@ -2402,11 +2407,11 @@ boxbrights:
 
 boxang:                   dc.w          0 
 
-                          ds.w          96*4
-PolyBotTab:               ds.w          96*4
-                          ds.w          96*4
-PolyTopTab:               ds.w          96*4
-                          ds.w          96*4
+                          ds.w          300*4                                     ; Enhanced: 300 columns
+PolyBotTab:               ds.w          300*4                                     ; Enhanced: 300 columns
+                          ds.w          300*4                                     ; Enhanced: 300 columns
+PolyTopTab:               ds.w          300*4                                     ; Enhanced: 300 columns
+                          ds.w          300*4                                     ; Enhanced: 300 columns
 
 offset:                   dc.w          0
 timer:                    dc.w          0
