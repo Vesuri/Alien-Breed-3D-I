@@ -44,8 +44,7 @@ CloseLowLevelLibrary:
 _ReadJoy1:
                           move.l     a6,-(a7)
                           move.l     #1,d0
-                          move.l     LowLevelBase(pc),a6
-                          jsr        _LVOReadJoyPort(a6)
+                          bsr        ReadJoyPortSafe                     ; (LowLevelBase may be 0)
                           move.l     (a7)+,a6
                           move.l     d0,d1
 
@@ -230,8 +229,7 @@ _ReadJoy1:
 _ReadJoy2:
                           move.l     a6,-(a7)
                           move.l     #1,d0
-                          move.l     LowLevelBase(pc),a6
-                          jsr        _LVOReadJoyPort(a6)
+                          bsr        ReadJoyPortSafe                     ; (LowLevelBase may be 0)
 
                           move.l     (a7)+,a6
                           move.l     d0,d1
@@ -428,6 +426,51 @@ _ReadJoy2:
 ; dc.l JPF_JOY_RIGHT           Right
 
 *********************************************************************************************
+
+;-----------------------------------------------------------------------------
+; ReadJoyPort for port d0 = 1, or without lowlevel.library (not in Kickstart 3.1's ROM
+; on an A1200; OpenLibrary gave 0) the same bits from the hardware: JOY1DAT, the fire
+; button (CIAA PRA bit 7) red, the second (POTGOR bit 14) blue. Both callers ask for
+; port 1. Without this the call went through address 0 (a CHK guru on J).
+
+ReadJoyPortSafe:
+                          move.l     LowLevelBase(pc),d1
+                          beq.s      .hw
+                          movea.l    d1,a6
+                          jmp        _LVOReadJoyPort(a6)
+.hw:
+                          move.l     d2,-(a7)
+                          move.w     $dff00c,d1                          ; JOY1DAT
+                          move.l     #JP_TYPE_JOYSTK,d0
+                          btst       #1,d1
+                          beq.s      .nright
+                          bset       #JPB_JOY_RIGHT,d0
+.nright:
+                          btst       #9,d1
+                          beq.s      .nleft
+                          bset       #JPB_JOY_LEFT,d0
+.nleft:
+                          move.w     d1,d2
+                          lsr.w      #1,d2
+                          eor.w      d1,d2                               ; bit 0 down, bit 8 up
+                          btst       #0,d2
+                          beq.s      .ndown
+                          bset       #JPB_JOY_DOWN,d0
+.ndown:
+                          btst       #8,d2
+                          beq.s      .nup
+                          bset       #JPB_JOY_UP,d0
+.nup:
+                          btst       #7,$bfe001                          ; low: pressed
+                          bne.s      .nred
+                          bset       #JPB_BUTTON_RED,d0
+.nred:
+                          btst       #6,$dff016                          ; POTGOR bit 14
+                          bne.s      .nblue
+                          bset       #JPB_BUTTON_BLUE,d0
+.nblue:
+                          move.l     (a7)+,d2
+                          rts
 
 LowLevelBase:             dc.l       0
 LowLevelName:             dc.b       'lowlevel.library',0
