@@ -2403,6 +2403,12 @@ fadeuploop:
 
                           lea                    $dff000,a6
                           WAITFORVERTBREQ
+; Each step writes its colours' high and low (LOCT) moves into the list that the copper
+; loads in its first lines: from line 0 the copper read most colours' old high and new
+; low nibbles, off by 16 for a field where a step carried (a speckle in dark colours).
+.line20:
+                          cmp.b                  #$20,vhposr(a6)
+                          blo.s                  .line20
 
                           bsr                    PUTIN32
                           add.w                  #4,a1
@@ -2450,6 +2456,12 @@ fadedownloop:
 
                           lea                    $dff000,a6
                           WAITFORVERTBREQ
+; Each step writes its colours' high and low (LOCT) moves into the list that the copper
+; loads in its first lines: from line 0 the copper read most colours' old high and new
+; low nibbles, off by 16 for a field where a step carried (a speckle in dark colours).
+.line20:
+                          cmp.b                  #$20,vhposr(a6)
+                          blo.s                  .line20
 
                           bsr                    PUTIN32
                           add.w                  #4,a1

@@ -227,9 +227,16 @@ WAITFORTBEREQ             MACRO
 
 WAITFORVERTBREQ           MACRO
 ; a6 = $dff000
-\@waitFrame:
-                          btst        #5,intreqrl(a6)
-                          beq.s       \@waitFrame
+; Waits for the next field's line 0 on the beam (V8 set, then clear). Polling INTREQR
+; for VERTB only works while VERTB's interrupt is off: with it on (the OS's handler,
+; in the title and its fades) the handler acks VERTB as soon as it is set, the poll
+; never sees it on a fast CPU, and the title's fade waited for ever on a black screen.
+\@v8:
+                          btst        #0,vposr+1(a6)
+                          beq.s       \@v8
+\@top:
+                          btst        #0,vposr+1(a6)
+                          bne.s       \@top
                           move.w      #$0020,intreq(a6)
                           ENDM
 
