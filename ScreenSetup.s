@@ -440,19 +440,8 @@ PutInSmallScr:
 *********************************************************************************************
 
 AllocCopperScrnMemory:
-; Allocate copper screen & buffer memory
-
-                          move.l     #MEMF_CHIP|MEMF_CLEAR,d1
-                          move.l     #(widthOffset*scrheight)+16,d0
-                          move.l     4.w,a6
-                          jsr        _LVOAllocMem(a6)
-                          move.l     d0,copScrn1
-              
-                          move.l     #MEMF_CHIP|MEMF_CLEAR,d1
-                          move.l     #(widthOffset*scrheight)+16,d0
-                          move.l     4.w,a6
-                          jsr        _LVOAllocMem(a6)
-                          move.l     d0,copScrn2
+; the two lists are Enhanced.s's, in fast memory
+                          jsr        EnhAllocLists
 
                           move.l     #MEMF_FAST|MEMF_CLEAR,d1
                           move.l     #(widthOffset*scrheight)+16,d0
@@ -465,28 +454,9 @@ AllocCopperScrnMemory:
 *********************************************************************************************
 
 ReleaseCopperScrnMemory:
-; Release copper screen & buffer memory
-
-                          move.l     copScrn1,d1
-                          beq        skipCopScr1
-
-                          move.l     d1,a1
-                          move.l     #(widthOffset*scrheight)+16,d0
-                          move.l     4.w,a6
-                          jsr        _LVOFreeMem(a6)
+; Release copper screen & buffer memory (the two lists are Enhanced.s's)
                           move.l     #0,copScrn1
-
-skipCopScr1:
-                          move.l     copScrn2,d1
-                          beq        skipCopScr2
-
-                          move.l     d1,a1
-                          move.l     #(widthOffset*scrheight)+16,d0
-                          move.l     4.w,a6
-                          jsr        _LVOFreeMem(a6)
                           move.l     #0,copScrn2
-
-skipCopScr2:
                           move.l     copScrnBuff,d1
                           beq        skipCopScrBuff
 

@@ -36,6 +36,7 @@ LABEL               EQU "EXTE"                                                  
                           include            "defs.i"
 
                           include            "exec/memory.i"
+                          include            "exec/execbase.i"
                           include            "hardware/intbits.i"
 
 *********************************************************************************************
@@ -57,6 +58,9 @@ ENABLESEEWALL       EQU 0                                                       
 ENABLEADVSERIAL     EQU 0                                                                ; Note: Not tested!
 ENABLEENDSCROLLTEST EQU 0
 
+; Enhanced resolution (Enhanced.s); stage 1: the game's 96x80 colour words, converted
+ENHWORDS            EQU 1
+
 *********************************************************************************************
 
                           SECTION            MainCode,CODE_F
@@ -69,11 +73,18 @@ Main:
 
                           SAVEREGS
 
+                          jsr                EnhInit                                     ; Enhanced.s
+                          bne.s              .enhOk
+                          GETREGS
+                          move.l             #103,d0                                     ; ERROR_NO_FREE_STORE
+                          rts
+.enhOk:
                           jsr                OSFriendlyStartup
                           jsr                SetupGame
                           jsr                PlayGame
                           jsr                TearDownGame
                           jsr                OSFriendlyExit
+                          jsr                EnhFree                                     ; Enhanced.s
 
                           GETREGS
                           move.l             #0,d0
@@ -1270,7 +1281,7 @@ fdup1:
 
 NOCLTXT:
                           lea                $dff000,a6
-                          move.l             #BigFieldCop,cop1lch(a6)                    ; Point the copper at our copperlist.
+                          jsr                EnhLevelCop                                 ; Enhanced.s: the heads, not the template
 
                           clr.b              PLR1_Ducked
                           clr.b              PLR2_Ducked
@@ -1417,7 +1428,7 @@ skipMpPause:
                           move.l             drawPt,d0
                           move.l             oldDrawPt,drawPt
                           move.l             d0,oldDrawPt
-                          move.l             d0,cop2lch(a6)
+                          jsr                EnhShow                                     ; Enhanced.s: the frame onto a screen
 
                           move.l             drawPt,a3
                           tst.l              USECOPBUFFER
@@ -4650,7 +4661,7 @@ quitGame:
                           move.l             drawPt,d0
                           move.l             oldDrawPt,drawPt
                           move.l             d0,oldDrawPt
-                          move.l             d0,cop2lch(a6)
+                          jsr                EnhShow                                     ; Enhanced.s: the frame onto a screen
 
 ********************************************************************
 
@@ -7537,6 +7548,7 @@ dointer:
 *********************************************************************************************
 
                           include            "ScreenSetup.s"
+                          include            "Enhanced.s"
 
 *********************************************************************************************
 

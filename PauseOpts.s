@@ -29,7 +29,7 @@
                           move.l             drawPt,d0
                           move.l             oldDrawPt,drawPt
                           move.l             d0,oldDrawPt
-                          move.l             d0,cop2lch(a6)	
+                          jsr                EnhShow                                     ; Enhanced.s
                           move.l             drawPt,a3
 
                           tst.l              USECOPBUFFER

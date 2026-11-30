@@ -188,6 +188,7 @@ PlayGame:
                           jsr                    LoadWalls
                           jsr                    LoadFloor
                           jsr                    LoadObjects
+                          jsr                    EnhLoaded                                    ; Enhanced.s: the palette
 
 *********************************************************************************************
 
