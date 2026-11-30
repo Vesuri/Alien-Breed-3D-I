@@ -61,6 +61,11 @@ DoLeftEnd:
                           rts
 
 someToDraw:
+; itertab holds 512 entries: a wider span read past it (Psygore's slave skips it too).
+                          cmp.w                  #512,d1
+                          blo.s                  .inTable
+                          rts
+.inTable:
                           move.w                 itertab(pc,d1.w*4),d7
                           swap                   d0
                           move.w                 itertab+2(pc,d1.w*4),d6
