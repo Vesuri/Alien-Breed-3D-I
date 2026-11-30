@@ -3422,7 +3422,8 @@ putinback:
 
 putinbackdrop:
 
-                          move.l        a0,-(a7)
+                          SUPERVISOR         SetInstCacheOn           ; Enhanced: the sky S x S (EnhWriters.s)
+                          jmp                EnhSky                   
 
                           move.w        tmpangpos,d5
                           and.w         #8191,d5

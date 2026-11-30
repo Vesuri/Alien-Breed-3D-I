@@ -448,11 +448,8 @@ PutInSmallScr:
 AllocCopperScrnMemory:
 ; the two lists are Enhanced.s's, in fast memory
                           jsr        EnhAllocLists
-; no fast buffer: the lists are in fast memory (and it would be a list's size), so the
-; pause screen's fast buffer option is off and cannot be set
-                          clr.l      copScrnBuff
-                          clr.w      USECOPBUFFER
-                          clr.w      TOPPOPT
+; no fast buffer (copScrnBuff stays 0): the lists are in fast memory, so the pause
+; screen's fast buffer option is off and cannot be set
 
                           rts
 

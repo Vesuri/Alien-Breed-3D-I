@@ -2459,25 +2459,7 @@ DrawInGun:
                           move.l             #GUNYOFFS,a1
                           move.w             (a1,d0.w*2),d7                              ; yoff
                           move.l             fromPt,a6                                   ; Copper chunky
-                          move.w             d7,d6
-                          muls               #widthOffset,d6
-                          add.l              d6,a6                                       ; screen pointer
-
-                          asl.w              #2,d0
-                          add.w              d5,d0                                       ; frame
-                          move.w             (a2,d0.w*4),d1                              ; xoff
-
-                          lea                (a5,d1.w),a5                                ; right ptr
- 
-                          move.w             #31,d0
-                          bsr.b              DrawChunk
-                          addq.w             #4,a6                                       ; Skip register
-                          move.w             #31,d0
-                          bsr.b              DrawChunk
-                          addq.w             #4,a6
-                          move.w             #31,d0
-                          bsr.b              DrawChunk
-                          rts
+                          jmp                EnhGun                   ; Enhanced: the gun S x S (EnhWriters.s)
  
 *********************************************************************************************
 
@@ -3740,6 +3722,7 @@ noGunLook:
 
 oknothalf:
                           bclr.b             #1,$bfe001                                  ; Filter / led off
+                          jmp                EnhWater                 ; Enhanced: the tint, S times the lines (EnhWriters.s)
 
 ****************************************************************
 ; 1. 32 color registers

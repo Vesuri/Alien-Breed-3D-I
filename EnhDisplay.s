@@ -388,6 +388,11 @@ _ds_geom
 	movem.l	d0-d1/a0-a2/a6,-(sp)
 	lea	_ds_gview(pc),a0
 	move.b	d7,(a0)
+	moveq	#2,d0			;S
+	tst.b	d7
+	beq.s	.s2
+	moveq	#3,d0
+.s2	move.w	d0,EnhScale
 	IFND	ENHWORDS
 	bsr.w	_ds_sitesset
 	ENDC
@@ -489,6 +494,7 @@ _ds_full
 
 _ds_back	dc.w	0		;the screen and head to convert into next
 _ds_hview	dc.b	-1,-1		;the view each head was built for
+EnhScale	dc.w	2		;S: 2 in the small view, 3 in full screen
 _ds_gview	dc.b	0		;the view the game's geometry is set for
 	EVEN
 

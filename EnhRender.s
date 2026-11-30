@@ -123,7 +123,8 @@ DA_FLOOR                  =          DA_WATER+22*256                     ; the f
 DA_POLY                   =          DA_FLOOR+XROWS*256                  ; polygons' rows (a Gouraud row
 XROWS                     =          24                                  ; past 14 reads on: zeros, black)
 DA_PLAIN                  =          DA_POLY+XROWS*256                   ; SimpleFloorLine's 512 words
-DA_PENEND                 =          DA_PLAIN+1024
+DA_SKYTAB                 =          DA_PLAIN+1024                       ; 256 words: pen p twice, then
+DA_PENEND                 =          DA_SKYTAB+512+1024                  ; 256 longs: 3 times (EnhSky, EnhGun)
                           IFGT       DA_PENEND-DA_C2PBUF
                           FAIL       the pen tables overflow the chunky buffer
                           ENDC
@@ -158,6 +159,21 @@ _ds_tables
                           move.b     PA_MAP(a4,d1.w),d1
                           move.w     d1,(a1)+
                           dbf        d0,.plain
+                          lea        DA_SKYTAB(a4),a0                    ; the sky's and gun's pens, 2 and 3
+                          lea        512(a0),a1                          ; at once
+                          moveq      #0,d1
+.sky:
+                          move.l     d1,d0
+                          lsl.w      #8,d0
+                          move.b     d1,d0
+                          move.w     d0,(a0)+
+                          swap       d0
+                          move.w     d1,d0
+                          lsl.w      #8,d0
+                          move.b     d1,d0
+                          move.l     d0,(a1)+
+                          addq.b     #1,d1
+                          bne.s      .sky
                           tst.b      EnhObjsDone                         ; each object's palette: its pens
                           bne.s      .objsdone                           ; (the palette builder read the
                           st         EnhObjsDone                         ; game's, once)

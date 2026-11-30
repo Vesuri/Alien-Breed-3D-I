@@ -172,8 +172,8 @@ nobotchange:
 
 TheFloorLineRoutine:      dc.l               FloorLine
 
-USECOPBUFFER:             dc.w               %1111111111111111                       ; Default: use
-TOPPOPT:                  dc.w               1
+USECOPBUFFER:             dc.w               0                                       ; Enhanced: off, as there is
+TOPPOPT:                  dc.w               0                                       ; no buffer (ScreenSetup.s)
 BOTPOPT:                  dc.w               0
 ANYFLOOR:                 dc.w               0
 
@@ -195,6 +195,7 @@ pausePt:                  dc.l               0
 *********************************************************************************************
 
 DRAWPAUSESCRN:
+                          jmp                EnhPause                 ; Enhanced: the letters S x S (EnhWriters.s)
 
                           move.l             #PAUSEFONT,a0
                           move.l             #PAUSETXT,a1
@@ -354,7 +355,7 @@ PAUSETXT:
                           dc.b               '            '                          ; 1
                           dc.b               'FAST  BUFFER'                          ; 2
 FBUFFOPTLINE:
-                          dc.b               '    ON      '                          ; 3
+                          dc.b               '    OFF     '                          ; 3 (Enhanced: no buffer)
                           dc.b               '            '                          ; 4
                           dc.b               'FLOOR DETAIL'                          ; 5
 FLOOROPTLINE:
