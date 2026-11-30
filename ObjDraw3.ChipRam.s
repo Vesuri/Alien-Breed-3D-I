@@ -639,6 +639,22 @@ pastobjscale:
                           adda.w        d7,a5                                                                         ; ptr to object data.
                           move.l        (a5)+,WAD_PTR
                           move.l        (a5)+,PTR_PTR
+; The wad's size, from the loader's (start, size) pairs, for the strips' check below.
+                          movem.l       d0/a1,-(a7)
+                          move.l        WAD_PTR(pc),d0
+                          lea           OBJ_ADDRS,a1
+                          move.l        #-1,WAD_LEN
+.findWad:
+                          tst.l         (a1)
+                          beq.s         .wadDone
+                          cmp.l         (a1),d0
+                          beq.s         .wadFound
+                          addq.l        #8,a1
+                          bra.s         .findWad
+.wadFound:
+                          move.l        4(a1),WAD_LEN
+.wadDone:
+                          movem.l       (a7)+,d0/a1
                           add.l         4(a5),a4
                           move.l        (a5),a5 
                           move.w        2(a0),d7
@@ -763,6 +779,10 @@ drawrightside:
                           beq           blankstrip
  
                           and.l         #$ffffff,d1
+; A strip's offset past its wad (level 13's data has one) read past the graphics,
+; an access fault on a machine with an MMU: skip the strip (Psygore's slave does too).
+                          cmp.l         WAD_LEN(pc),d1
+                          bhs           blankstrip
                           add.l         d1,a0
 
                           move.b        (a5),d1
@@ -848,6 +868,7 @@ midobj:                   dc.l          0
 obadd:                    dc.l          0 
 DOWN_STRIP:               dc.w          0
 WAD_PTR:                  dc.l          0
+WAD_LEN:                  dc.l          0
 PTR_PTR:                  dc.l          0
 
 *********************************************************************************************
