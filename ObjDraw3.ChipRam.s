@@ -1035,8 +1035,28 @@ convtoscr:
 
                           move.w        d5,(a2)+
  
-                          divs          d5,d3
-                          divs          d5,d4
+; A vertex close beside the eye (z 1 or 2) overflowed divs.w, which then left x or y as
+; it was, and a face lay across the view (level 1's storage room). Divide in 32 bits and
+; hold the quotient to +-16383, so that the centre's add cannot wrap.
+                          ext.l         d5
+                          divs.l        d5,d3
+                          divs.l        d5,d4
+                          cmp.l         #16383,d3
+                          ble.s         .xhigh
+                          move.w        #16383,d3
+.xhigh:
+                          cmp.l         #-16383,d3
+                          bge.s         .xlow
+                          move.w        #-16383,d3
+.xlow:
+                          cmp.l         #16383,d4
+                          ble.s         .yhigh
+                          move.w        #16383,d4
+.yhigh:
+                          cmp.l         #-16383,d4
+                          bge.s         .ylow
+                          move.w        #-16383,d4
+.ylow:
                           add.w         #47,d3
                           add.w         #40,d4
                           move.w        d3,(a3)+
